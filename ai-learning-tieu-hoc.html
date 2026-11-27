@@ -9,14 +9,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: 'Nunito', sans-serif;
       background-color: #f4f7fe;
       color: #1e293b;
-      overflow-x: hidden;
+      word-break: break-word;
     }
     h1, h2, h3, .font-display {
       font-family: 'Quicksand', 'Nunito', sans-serif;
+    }
+    /* Prevent flex/grid children from forcing horizontal overflow when zoomed */
+    main, section, header, footer, div, button, input, select, textarea {
+      min-width: 0;
     }
     /* Custom animations for kids */
     @keyframes floatSlow {
@@ -51,15 +60,15 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION BAR -->
-  <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+  <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand Logo -->
-      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 flex items-center justify-center text-xl sm:text-2xl shadow-md group-hover:scale-105 transition shrink-0">
           🤖
         </div>
         <div>
-          <div class="font-display font-black text-base sm:text-lg tracking-tight text-slate-800 leading-none">
+          <div class="font-display font-black text-sm sm:text-lg tracking-tight text-slate-800 leading-none">
             AI LEARNING <span class="text-sky-600">– TIỂU HỌC</span>
           </div>
           <div id="header-subtitle" class="text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5">
@@ -68,73 +77,73 @@
         </div>
       </button>
 
-      <!-- Student-Only Navigation Pills (Teacher menu completely hidden from students) -->
-      <nav id="student-nav-bar" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="nav-home" onclick="navigateTo('home')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>🏠</span> <span>Trang chủ</span>
-        </button>
-        <button id="nav-lessons" onclick="navigateTo('student', appState.selectedGrade, 'lessons')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>📚</span> <span>Bài học</span>
-        </button>
-        <button id="nav-practice" onclick="navigateTo('student', appState.selectedGrade, 'practice')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>🎮</span> <span>Luyện tập</span>
-        </button>
-        <button id="nav-exam" onclick="navigateTo('student', appState.selectedGrade, 'exam')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>📝</span> <span class="hidden md:inline">Đề tự luyện</span>
-        </button>
-        <button id="nav-games" onclick="navigateTo('student', appState.selectedGrade, 'games')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>🏆</span> <span>Trò chơi AI</span>
-        </button>
-        <button id="nav-progress" onclick="navigateTo('student', appState.selectedGrade, 'progress')" class="nav-pill px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-          <span>📊</span> <span class="hidden sm:inline">Kết quả của em</span>
-        </button>
-      </nav>
-
-      <!-- Teacher Portal Quick Return Pill (Visible ONLY when teacher is authenticated in #teacher mode) -->
-      <div id="teacher-nav-bar" class="hidden items-center gap-2">
-        <span class="bg-slate-900 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-extrabold">👩‍🏫 Cổng Giáo Viên</span>
-        <button onclick="exitTeacherToStudent()" class="px-3.5 py-2 rounded-xl font-extrabold text-xs bg-sky-600 hover:bg-sky-700 text-white transition">
-          🎒 Xem trang Học sinh
-        </button>
-      </div>
-
-      <!-- Student Profile Badge & Sound Toggle -->
-      <div class="flex items-center gap-2">
-        <button id="student-profile-pill" onclick="openStudentGate(true)" title="Bấm để đổi bạn học khác" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 px-3 py-1.5 rounded-xl transition text-left">
-          <span class="text-lg" id="header-avatar">🐣</span>
-          <div class="leading-tight">
-            <div id="header-student-name" class="text-xs font-extrabold text-slate-800 max-w-[145px] truncate">Chưa nhập tên</div>
-            <div class="text-[11px] font-bold text-amber-700">
+      <!-- Student Profile Badge & Sound Toggle (Placed right after logo on narrow/zoomed screens so it never overflows) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 order-2 lg:order-3">
+        <button id="student-profile-pill" onclick="openStudentGate(true)" title="Bấm để đổi bạn học khác" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 px-2.5 sm:px-3 py-1.5 rounded-xl transition text-left max-w-[200px] sm:max-w-[240px]">
+          <span class="text-base sm:text-lg shrink-0" id="header-avatar">🐣</span>
+          <div class="leading-tight overflow-hidden">
+            <div id="header-student-name" class="text-xs font-extrabold text-slate-800 truncate">Chưa nhập tên</div>
+            <div class="text-[11px] font-bold text-amber-700 truncate">
               <span id="header-student-grade">Lớp 1</span> • ⭐ <span id="header-student-points">0</span> • <span class="underline text-sky-700">Đổi bạn</span>
             </div>
           </div>
         </button>
-        <button id="sound-toggle-btn" onclick="toggleSound()" title="Bật / Tắt âm thanh" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-lg transition">
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Bật / Tắt âm thanh" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-base sm:text-lg transition shrink-0">
           🔊
+        </button>
+      </div>
+
+      <!-- Student-Only Navigation Pills (Teacher menu completely hidden from students) -->
+      <nav id="student-nav-bar" class="w-full lg:w-auto order-3 lg:order-2 flex items-center gap-1.5 flex-wrap pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <button id="nav-home" onclick="navigateTo('home')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>🏠</span> <span>Trang chủ</span>
+        </button>
+        <button id="nav-lessons" onclick="navigateTo('student', appState.selectedGrade, 'lessons')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>📚</span> <span>Bài học</span>
+        </button>
+        <button id="nav-practice" onclick="navigateTo('student', appState.selectedGrade, 'practice')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>🎮</span> <span>Luyện tập</span>
+        </button>
+        <button id="nav-exam" onclick="navigateTo('student', appState.selectedGrade, 'exam')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>📝</span> <span>Đề tự luyện</span>
+        </button>
+        <button id="nav-games" onclick="navigateTo('student', appState.selectedGrade, 'games')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>🏆</span> <span>Trò chơi AI</span>
+        </button>
+        <button id="nav-progress" onclick="navigateTo('student', appState.selectedGrade, 'progress')" class="nav-pill px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>📊</span> <span>Kết quả</span>
+        </button>
+      </nav>
+
+      <!-- Teacher Portal Quick Return Pill (Visible ONLY when teacher is authenticated in #teacher mode) -->
+      <div id="teacher-nav-bar" class="hidden items-center gap-2 order-3 lg:order-2">
+        <span class="bg-slate-900 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-extrabold">👩‍🏫 Cổng Giáo Viên</span>
+        <button onclick="exitTeacherToStudent()" class="px-3.5 py-2 rounded-xl font-extrabold text-xs bg-sky-600 hover:bg-sky-700 text-white transition">
+          🎒 Xem trang Học sinh
         </button>
       </div>
     </div>
   </header>
 
   <!-- NOTIFICATION TOAST -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
 
   <!-- MAIN CONTENT VIEWPORT -->
-  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-7 overflow-x-hidden">
     <!-- Dynamic Views Rendered by JS -->
   </main>
 
   <!-- MANDATORY STUDENT ONBOARDING / SWITCH PROFILE SCREEN (BEFORE LEARNING) -->
   <div id="student-gate-modal" class="fixed inset-0 z-50 bg-gradient-to-br from-sky-600/95 via-indigo-700/95 to-purple-800/95 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-8 shadow-2xl border-4 border-amber-300 animate-pop my-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-7 shadow-2xl border-4 border-amber-300 animate-pop my-auto max-h-[94vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 mb-3">
-        <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-3xl shadow-md shrink-0 animate-float">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0 animate-float">
             🤖
           </div>
           <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600">AI Learning – Tiểu học</div>
-            <h2 class="font-display font-black text-xl sm:text-2xl text-slate-800 leading-tight">
+            <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-600">AI Learning – Tiểu học</div>
+            <h2 class="font-display font-black text-lg sm:text-2xl text-slate-800 leading-tight">
               👋 Chào mừng em đến với hành trình khám phá AI!
             </h2>
           </div>
@@ -882,19 +891,19 @@ function renderHomeView() {
           <span class="text-xs font-bold text-slate-500">Mỗi khối gồm 12 bài học chuẩn SGK</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
           ${[1, 2, 3, 4, 5].map(g => {
             const meta = GRADE_META[g];
             const gLessons = appState.lessons.filter(l => l.grade === g);
             const doneCount = gLessons.filter(l => appState.progress.completedLessons.includes(l.id)).length;
             return `
               <button onclick="navigateTo('student', ${g}, 'lessons')"
-                class="kid-btn text-left bg-white rounded-3xl p-5 border-2 ${appState.selectedGrade === g ? 'border-sky-400 ring-2 ring-sky-100' : 'border-slate-100'} hover:border-sky-300 flex flex-col justify-between space-y-4">
+                class="kid-btn text-left bg-white rounded-3xl p-4 sm:p-5 border-2 ${appState.selectedGrade === g ? 'border-sky-400 ring-2 ring-sky-100' : 'border-slate-100'} hover:border-sky-300 flex flex-col justify-between space-y-3">
                 <div>
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.grad} text-white flex items-center justify-center text-2xl shadow mb-3">
+                  <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br ${meta.grad} text-white flex items-center justify-center text-xl sm:text-2xl shadow mb-2.5">
                     ${g === 1 ? '🐣' : g === 2 ? '🌱' : g === 3 ? '🚀' : g === 4 ? '💡' : '🌟'}
                   </div>
-                  <div class="font-display font-black text-lg text-slate-800">${meta.badge}</div>
+                  <div class="font-display font-black text-base sm:text-lg text-slate-800 leading-snug">${meta.badge}</div>
                   <p class="text-xs text-slate-500 font-semibold mt-1 line-clamp-2">${meta.tagline}</p>
                 </div>
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-sky-700">
@@ -930,468 +939,48 @@ function renderStudentGradeView(grade) {
   else tabContent = renderTabStudentProgress(grade);
 
   return `
-    <div class="space-y-6 animate-pop">
-      <!-- Grade Banner -->
-      <div class="bg-gradient-to-r ${meta.grad} text-white rounded-3xl p-5 sm:p-7 shadow-md flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div class="text-xs font-extrabold uppercase tracking-wider text-white/90">Chương trình Tự học AI Tiểu học</div>
-          <h1 class="font-display font-black text-2xl sm:text-3xl mt-0.5">${meta.badge}</h1>
-          <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">${meta.tagline}</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          ${[1, 2, 3, 4, 5].map(g => `
-            <button onclick="navigateTo('student', ${g}, '${appState.studentTab}')"
-              class="px-3 py-1.5 rounded-xl font-black text-xs transition ${
-                g === grade ? 'bg-white text-slate-900 shadow' : 'bg-white/20 hover:bg-white/30 text-white'
-              }">
-              Lớp ${g}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- 6 Functional Tabs -->
-      <div class="flex flex-wrap gap-2">
-        ${tabs.map(t => `
-          <button onclick="navigateTo('student', ${grade}, '${t.id}')"
-            class="kid-btn px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm transition ${
-              appState.studentTab === t.id
-                ? 'bg-slate-900 text-white shadow'
-                : 'bg-white hover:bg-sky-50 text-slate-700 border-2 border-slate-100'
-            }">
-            ${t.label}
-          </button>
-        `).join('')}
-      </div>
-
-      <!-- Active Tab Body -->
-      <div>${tabContent}</div>
-    </div>
-  `;
-}
-
-// --- TAB A: KHO BÀI HỌC ---
-function renderTabLessonsCatalog(grade) {
-  const gradeLessons = appState.lessons.filter(l => l.grade === grade);
-  const topics = [...new Set(gradeLessons.map(l => l.topic))];
-
-  return `
-    <div class="space-y-6">
-      ${topics.map(topic => {
-        const items = gradeLessons.filter(l => l.topic === topic);
-        return `
-          <div class="space-y-3">
-            <h3 class="font-display font-black text-lg text-slate-800 flex items-center gap-2">
-              <span class="w-2.5 h-6 rounded-full bg-sky-500 inline-block"></span>
-              <span>${escapeHtml(topic)}</span>
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${items.map(l => {
-                const done = appState.progress.completedLessons.includes(l.id);
-                return `
-                  <div class="bg-white rounded-3xl p-5 border-2 ${done ? 'border-emerald-200' : 'border-slate-100'} shadow-sm flex flex-col justify-between space-y-4">
-                    <div class="space-y-2">
-                      <div class="flex items-center justify-between">
-                        <span class="text-3xl">${l.icon}</span>
-                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-50 text-sky-700'}">
-                          ${done ? '✅ Đã học xong' : '📘 Sẵn sàng'}
-                        </span>
-                      </div>
-                      <h4 class="font-display font-black text-base text-slate-800">${escapeHtml(l.title)}</h4>
-                      <p class="text-xs text-slate-600 font-semibold line-clamp-2">${escapeHtml(l.step1_goal)}</p>
-                    </div>
-                    <button onclick="activeStepLessonId='${l.id}'; activeLessonStep=1; inlineTryFeedback=null; inlineQuickCheckFeedback=null; navigateTo('student', ${grade}, 'learn', '${l.id}')"
-                      class="w-full kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black py-2.5 rounded-2xl text-xs">
-                      🧠 Vào học 6 phần theo thứ tự →
-                    </button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
-
-// ============================================================================
-// 7. TEACHER ADMIN PORTAL (AUTHENTICATED WITH PIN)
-// ============================================================================
-function renderTeacherPinGate() {
-  return `
-    <div class="max-w-md mx-auto bg-white rounded-3xl p-7 border-2 border-slate-200 shadow-lg text-center space-y-4 animate-pop">
-      <div class="text-5xl">🔐</div>
-      <h2 class="font-display font-black text-2xl text-slate-800">Xác Thực Cổng Giáo Viên</h2>
-      <p class="text-xs sm:text-sm text-slate-500 font-semibold">
-        Vui lòng nhập Mã PIN quản trị của giáo viên để truy cập khu vực quản lý học liệu Drive và kết quả học sinh.
-      </p>
-      <input id="teacher-pin-input" type="password" placeholder="Nhập Mã PIN (mặc định: 2026)"
-        onkeydown="if(event.key==='Enter') verifyTeacherPin()"
-        class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none text-center font-black text-lg tracking-widest" />
-      <div class="flex gap-2">
-        <button onclick="exitTeacherToStudent()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
-          ← Quay lại trang Học sinh
-        </button>
-        <button onclick="verifyTeacherPin()" class="flex-1 kid-btn py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs">
-          🔓 Mở khóa quản trị
-        </button>
-      </div>
-    </div>
-  `;
-}
-
-function verifyTeacherPin() {
-  const val = document.getElementById('teacher-pin-input')?.value.trim();
-  if (val === appState.teacherPin) {
-    appState.teacherAuthenticated = true;
-    playTone('correct');
-    showToast('Đăng nhập Cổng Giáo Viên thành công!', 'success');
-    renderApp();
-  } else {
-    playTone('wrong');
-    showToast('Mã PIN chưa đúng! Vui lòng thử lại.', 'error');
-  }
-}
-
-function renderTeacherView() {
-  if (!appState.teacherAuthenticated) {
-    return renderTeacherPinGate();
-  }
-
-  const totalLessons = appState.lessons.length;
-  const totalApprovedQ = appState.questions.filter(q => q.status === 'Giáo viên đã duyệt').length;
-  const teacherTabs = [
-    { id: 'drive', label: '🔗 Tài liệu Google Drive' },
-    { id: 'generator', label: '🤖 AI Tạo câu hỏi' },
-    { id: 'questions', label: '✅ Duyệt & Quản lý câu hỏi' },
-    { id: 'students', label: '📊 Kết quả học sinh' },
-    { id: 'config', label: '⚙️ Cấu hình hệ thống' }
-  ];
-
-  let teacherBody = '';
-  if (appState.teacherTab === 'drive') teacherBody = renderTeacherDriveTab();
-  else if (appState.teacherTab === 'generator') teacherBody = renderTeacherGeneratorTab();
-  else if (appState.teacherTab === 'questions') teacherBody = renderTeacherQuestionsTab();
-  else if (appState.teacherTab === 'students') teacherBody = renderTeacherStudentsTab();
-  else teacherBody = renderTeacherConfigTab();
-
-  return `
-    <div class="space-y-6 animate-pop">
-      <!-- Teacher Header -->
-      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 bg-sky-500/20 text-sky-300 border border-sky-400/30 px-3 py-1 rounded-full text-xs font-extrabold mb-2">
-              👩‍🏫 Cổng Quản Trị Riêng Giáo Viên • Thầy Nguyễn Mạnh Quyết
-            </div>
-            <h1 class="font-display font-black text-2xl sm:text-3xl">Quản Lý Học Liệu Google Drive & Kết Quả Học Sinh</h1>
-            <p class="text-xs sm:text-sm text-slate-300 font-semibold mt-1">
-              Đường dẫn truy cập trực tiếp trang giáo viên: <code class="bg-white/10 px-2 py-0.5 rounded text-amber-300">#teacher</code> (hoặc tổ hợp phím <code class="bg-white/10 px-2 py-0.5 rounded text-amber-300">Ctrl + Shift + G</code>)
-            </p>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="bg-white/10 px-4 py-2.5 rounded-2xl">
-              <div class="font-black text-xl text-sky-400">${totalLessons}</div>
-              <div class="text-[11px] text-slate-300 font-bold">Bài PPTX Drive</div>
-            </div>
-            <div class="bg-white/10 px-4 py-2.5 rounded-2xl">
-              <div class="font-black text-xl text-emerald-400">${totalApprovedQ}</div>
-              <div class="text-[11px] text-slate-300 font-bold">Câu đã duyệt</div>
-            </div>
-            <div class="bg-white/10 px-4 py-2.5 rounded-2xl">
-              <div class="font-black text-xl text-amber-400">${appState.studentRecords.length}</div>
-              <div class="text-[11px] text-slate-300 font-bold">Học sinh</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Teacher Sub-Navigation -->
-        <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-white/10">
-          ${teacherTabs.map(t => `
-            <button onclick="navigateTo('teacher', appState.selectedGrade, '${t.id}')"
-              class="px-4 py-2 rounded-xl font-extrabold text-xs transition ${
-                appState.teacherTab === t.id ? 'bg-amber-400 text-slate-900' : 'bg-white/10 hover:bg-white/20 text-white'
-              }">
-              ${t.label}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-
-      <div>${teacherBody}</div>
-    </div>
-  `;
-}
-
-// --- TAB B: HỌC KIẾN THỨC AI (6 BƯỚC SƯ PHẠM TUẦN TỰ) ---
-let inlineTryFeedback = null;
-let inlineQuickCheckFeedback = null;
-let activeLessonStep = 1; // 1..6: học tuần tự từng phần
-let activeStepLessonId = null;
-
-function ensureLessonStepState(lessonId) {
-  if (activeStepLessonId !== lessonId) {
-    activeStepLessonId = lessonId;
-    activeLessonStep = 1;
-    inlineTryFeedback = null;
-    inlineQuickCheckFeedback = null;
-  }
-}
-
-function advanceLessonStep(lessonId) {
-  const lesson = appState.lessons.find(l => l.id === lessonId);
-  if (!lesson) return;
-
-  if (activeLessonStep === 4 && (!inlineTryFeedback || !inlineTryFeedback.correct)) {
-    playTone('wrong');
-    showToast('Em hãy chọn đáp án đúng ở phần "Em hãy thử" trước khi sang phần tiếp theo nhé!', 'warn');
-    return;
-  }
-  if (activeLessonStep === 5 && (!inlineQuickCheckFeedback || !inlineQuickCheckFeedback.correct)) {
-    playTone('wrong');
-    showToast('Em hãy trả lời đúng câu hỏi kiểm tra nhanh để mở khóa phần Ghi nhớ nhé!', 'warn');
-    return;
-  }
-
-  if (activeLessonStep < 6) {
-    playTone('correct');
-    activeLessonStep += 1;
-    showToast("Tuyệt vời! Em đã mở khóa Phần " + activeLessonStep + " / 6!", 'success');
-    renderApp();
-    window.scrollTo({ top: 140, behavior: 'smooth' });
-  }
-}
-
-function renderTabLearn6Steps(grade) {
-  const gradeLessons = appState.lessons.filter(l => l.grade === grade);
-  let lesson = gradeLessons.find(l => l.id === appState.activeLessonId) || gradeLessons[0];
-  if (!lesson) return `<div class="bg-white p-8 rounded-3xl text-center font-bold">Chưa có bài học cho lớp này.</div>`;
-  appState.activeLessonId = lesson.id;
-  ensureLessonStepState(lesson.id);
-
-  const isCompleted = appState.progress.completedLessons.includes(lesson.id);
-  const stepMeta = [
-    { num: 1, title: 'Em sẽ học gì?', icon: '1️⃣' },
-    { num: 2, title: 'Khám phá kiến thức', icon: '2️⃣' },
-    { num: 3, title: 'Ví dụ thực tế', icon: '3️⃣' },
-    { num: 4, title: 'Em hãy thử', icon: '4️⃣' },
-    { num: 5, title: 'Kiểm tra nhanh', icon: '5️⃣' },
-    { num: 6, title: 'Em ghi nhớ', icon: '6️⃣' }
-  ];
-
-  const stepNarrationMap = {
-    1: `Phần 1: Em sẽ học gì? ${lesson.step1_goal}`,
-    2: `Phần 2: Khám phá kiến thức. ${lesson.step2_explore}`,
-    3: `Phần 3: Ví dụ trong cuộc sống. ${lesson.step3_examples.join('. ')}`,
-    4: `Phần 4: Em hãy thử. ${lesson.step4_try.prompt}`,
-    5: `Phần 5: Câu hỏi kiểm tra nhanh. ${lesson.step5_quickCheck.question}`,
-    6: `Phần 6: Em ghi nhớ. ${lesson.step6_remember.join('. ')}`
-  };
-
-  let stepCardHtml = '';
-  if (activeLessonStep === 1) {
-    stepCardHtml = `
-      <div class="bg-sky-50 rounded-3xl p-6 sm:p-8 border-2 border-sky-200 animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-sky-600 text-white px-3.5 py-1 rounded-full text-xs font-black">
-          1️⃣ PHẦN 1 / 6 • MỤC TIÊU BÀI HỌC
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl text-sky-950">Em sẽ học gì trong bài này?</h3>
-        <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed bg-white p-5 rounded-2xl border border-sky-100 shadow-xs">
-          ${escapeHtml(lesson.step1_goal)}
-        </p>
-        <div class="pt-2 flex justify-end">
-          <button onclick="advanceLessonStep('${lesson.id}')" class="kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
-            <span>✅ Em đã học phần này → Chuyển sang Phần 2</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else if (activeLessonStep === 2) {
-    stepCardHtml = `
-      <div class="bg-indigo-50/70 rounded-3xl p-6 sm:p-8 border-2 border-indigo-200 animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-indigo-600 text-white px-3.5 py-1 rounded-full text-xs font-black">
-          2️⃣ PHẦN 2 / 6 • KHÁM PHÁ KIẾN THỨC
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl text-indigo-950">Khám phá kiến thức mới</h3>
-        <div class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs">
-          ${escapeHtml(lesson.step2_explore)}
-        </div>
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="activeLessonStep=1; renderApp();" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm">
-            ← Xem lại Phần 1
-          </button>
-          <button onclick="advanceLessonStep('${lesson.id}')" class="kid-btn bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
-            <span>✅ Em đã học phần này → Chuyển sang Phần 3</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else if (activeLessonStep === 3) {
-    stepCardHtml = `
-      <div class="bg-emerald-50 rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-emerald-600 text-white px-3.5 py-1 rounded-full text-xs font-black">
-          3️⃣ PHẦN 3 / 6 • VÍ DỤ TRONG CUỘC SỐNG
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl text-emerald-950">Ví dụ gần gũi quanh em</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          ${lesson.step3_examples.map((ex, i) => `
-            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-100 text-sm sm:text-base font-bold text-slate-800 shadow-xs space-y-1.5">
-              <div class="text-xs font-black text-emerald-600">Ví dụ ${i + 1}</div>
-              <div>${escapeHtml(ex)}</div>
-            </div>
-          `).join('')}
-        </div>
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="activeLessonStep=2; renderApp();" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm">
-            ← Xem lại Phần 2
-          </button>
-          <button onclick="advanceLessonStep('${lesson.id}')" class="kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
-            <span>✅ Em đã học phần này → Chuyển sang Phần 4</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else if (activeLessonStep === 4) {
-    const canProceed4 = Boolean(inlineTryFeedback && inlineTryFeedback.correct);
-    stepCardHtml = `
-      <div class="bg-amber-50 rounded-3xl p-6 sm:p-8 border-2 border-amber-200 animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-amber-500 text-slate-950 px-3.5 py-1 rounded-full text-xs font-black">
-          4️⃣ PHẦN 4 / 6 • EM HÃY THỬ (THỰC HÀNH TƯƠNG TÁC)
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl text-amber-950">${escapeHtml(lesson.step4_try.prompt)}</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          ${lesson.step4_try.options.map((opt, idx) => `
-            <button onclick="handleInlineTry('${lesson.id}', ${idx})"
-              class="kid-btn text-left p-4 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-300 font-extrabold text-sm sm:text-base text-slate-800">
-              ${escapeHtml(opt.label)}
-            </button>
-          `).join('')}
-        </div>
-        ${inlineTryFeedback ? `
-          <div class="p-4 rounded-2xl font-bold text-sm ${inlineTryFeedback.correct ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
-            ${inlineTryFeedback.correct ? '🎉 ' : '💡 '} ${escapeHtml(inlineTryFeedback.feedback)}
-          </div>
-        ` : `<div class="text-xs font-bold text-amber-800">👉 Em hãy bấm chọn phương án đúng ở trên để mở khóa nút chuyển tiếp nhé!</div>`}
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="activeLessonStep=3; renderApp();" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm">
-            ← Xem lại Phần 3
-          </button>
-          <button onclick="advanceLessonStep('${lesson.id}')"
-            class="kid-btn font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 ${
-              canProceed4 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-            }">
-            <span>${canProceed4 ? '✅ Em đã học phần này → Chuyển sang Phần 5' : '🔒 Hoàn thành thử thách để tiếp tục'}</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else if (activeLessonStep === 5) {
-    const canProceed5 = Boolean(inlineQuickCheckFeedback && inlineQuickCheckFeedback.correct);
-    stepCardHtml = `
-      <div class="bg-purple-50 rounded-3xl p-6 sm:p-8 border-2 border-purple-200 animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-purple-600 text-white px-3.5 py-1 rounded-full text-xs font-black">
-          5️⃣ PHẦN 5 / 6 • CÂU HỎI KIỂM TRA NHANH
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl text-purple-950">${escapeHtml(lesson.step5_quickCheck.question)}</h3>
-        <div class="space-y-2.5">
-          ${lesson.step5_quickCheck.options.map((opt, idx) => `
-            <button onclick="handleInlineQuickCheck('${lesson.id}', ${idx})"
-              class="kid-btn w-full text-left p-4 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 font-extrabold text-sm sm:text-base text-slate-800">
-              ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
-            </button>
-          `).join('')}
-        </div>
-        ${inlineQuickCheckFeedback ? `
-          <div class="p-4 rounded-2xl font-bold text-sm ${inlineQuickCheckFeedback.correct ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
-            ${inlineQuickCheckFeedback.text}
-          </div>
-        ` : `<div class="text-xs font-bold text-purple-800">👉 Em hãy trả lời đúng câu hỏi kiểm tra nhanh để mở khóa Phần 6 nhé!</div>`}
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="activeLessonStep=4; renderApp();" class="bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm">
-            ← Xem lại Phần 4
-          </button>
-          <button onclick="advanceLessonStep('${lesson.id}')"
-            class="kid-btn font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 ${
-              canProceed5 ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-            }">
-            <span>${canProceed5 ? '✅ Em đã học phần này → Chuyển sang Phần 6' : '🔒 Trả lời đúng để sang Phần 6'}</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else {
-    stepCardHtml = `
-      <div class="bg-gradient-to-br from-indigo-600 via-sky-600 to-cyan-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg animate-pop space-y-5">
-        <div class="inline-flex items-center gap-2 bg-white/20 text-white px-3.5 py-1 rounded-full text-xs font-black">
-          6️⃣ PHẦN 6 / 6 • TỔNG KẾT & EM GHI NHỚ
-        </div>
-        <h3 class="font-display font-black text-xl sm:text-2xl">Những điều quan trọng em cần ghi nhớ</h3>
-        <ul class="space-y-3 text-sm sm:text-base font-bold bg-white/10 p-5 rounded-2xl border border-white/20">
-          ${lesson.step6_remember.map(item => `
-            <li class="flex items-start gap-2.5">
-              <span>⭐</span> <span>${escapeHtml(item)}</span>
-            </li>
-          `).join('')}
-        </ul>
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/20">
-          <button onclick="activeLessonStep=5; renderApp();" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm">
-            ← Xem lại Phần 5
-          </button>
-          <div class="flex flex-wrap gap-2.5">
-            <button onclick="completeLesson('${lesson.id}')" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-6 py-3.5 rounded-2xl text-xs sm:text-sm shadow">
-              ${isCompleted ? '✅ Đã hoàn thành bài học (+20 sao)' : '🎉 Hoàn thành bài học (+20 sao)'}
-            </button>
-            <button onclick="navigateTo('student', ${grade}, 'practice')" class="bg-slate-900/60 hover:bg-slate-900 text-white font-extrabold px-5 py-3.5 rounded-2xl text-xs sm:text-sm">
-              🎮 Luyện tập ngay →
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Lesson Selector Sidebar -->
-      <div class="lg:col-span-1 bg-white rounded-3xl p-4 border-2 border-slate-100 shadow-sm h-fit space-y-2">
+      <div class="lg:col-span-4 xl:col-span-3 bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-slate-100 shadow-sm space-y-2 lg:max-h-[78vh] lg:overflow-y-auto">
         <div class="font-display font-black text-sm text-slate-700 px-2 pb-2 border-b border-slate-100">
           📑 Danh sách bài Lớp ${grade}
         </div>
-        ${gradeLessons.map(l => {
-          const active = l.id === lesson.id;
-          const done = appState.progress.completedLessons.includes(l.id);
-          return `
-            <button onclick="activeStepLessonId='${l.id}'; activeLessonStep=1; inlineTryFeedback=null; inlineQuickCheckFeedback=null; navigateTo('student', ${grade}, 'learn', '${l.id}')"
-              class="w-full text-left p-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 transition ${
-                active ? 'bg-sky-500 text-white shadow' : 'hover:bg-slate-100 text-slate-700'
-              }">
-              <span class="truncate">${l.icon} ${escapeHtml(l.title)}</span>
-              <span>${done ? '✅' : ''}</span>
-            </button>
-          `;
-        }).join('')}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+          ${gradeLessons.map(l => {
+            const active = l.id === lesson.id;
+            const done = appState.progress.completedLessons.includes(l.id);
+            return `
+              <button onclick="activeStepLessonId='${l.id}'; activeLessonStep=1; inlineTryFeedback=null; inlineQuickCheckFeedback=null; navigateTo('student', ${grade}, 'learn', '${l.id}')"
+                class="w-full text-left p-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 transition ${
+                  active ? 'bg-sky-500 text-white shadow' : 'hover:bg-slate-100 text-slate-700'
+                }">
+                <span class="truncate">${l.icon} ${escapeHtml(l.title)}</span>
+                <span class="shrink-0">${done ? '✅' : ''}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
       </div>
 
       <!-- Sequential 6-Step Pedagogical Lesson Content -->
-      <div class="lg:col-span-3 space-y-5">
+      <div class="lg:col-span-8 xl:col-span-9 space-y-4 sm:space-y-5">
         <!-- Lesson Title Header -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1">
             <div class="text-xs font-extrabold text-sky-600">${escapeHtml(lesson.topic)}</div>
-            <h2 class="font-display font-black text-xl sm:text-2xl text-slate-800 mt-1 flex items-center gap-2">
-              <span>${lesson.icon}</span> ${escapeHtml(lesson.title)}
+            <h2 class="font-display font-black text-lg sm:text-2xl text-slate-800 mt-1 flex items-center gap-2">
+              <span class="shrink-0">${lesson.icon}</span> <span>${escapeHtml(lesson.title)}</span>
             </h2>
             <div class="text-[11px] font-bold text-slate-400 mt-1">Nguồn tài liệu: ${escapeHtml(lesson.sourceFile)} • [${escapeHtml(lesson.sourceStatus)}]</div>
           </div>
-          <button onclick="speakVietnamese(\`${escapeHtml(stepNarrationMap[activeLessonStep])}\`)" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-2xl text-xs flex items-center gap-1.5">
+          <button onclick="speakVietnamese(\`${escapeHtml(stepNarrationMap[activeLessonStep])}\`)" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-2xl text-xs flex items-center gap-1.5 shrink-0">
             <span>🔊</span> Nghe đọc phần ${activeLessonStep}
           </button>
         </div>
 
         <!-- 6-Step Sequential Progress Bar -->
-        <div class="bg-white rounded-3xl p-4 border-2 border-slate-100 shadow-xs">
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <div class="bg-white rounded-3xl p-3 sm:p-4 border-2 border-slate-100 shadow-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
             ${stepMeta.map(st => {
               const isCurrent = st.num === activeLessonStep;
               const isUnlocked = st.num <= activeLessonStep || isCompleted;
