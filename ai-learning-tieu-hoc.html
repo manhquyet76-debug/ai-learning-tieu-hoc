@@ -202,6 +202,12 @@
     </div>
   </div>
 
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- MAIN APPLICATION VIEWPORT (60 LESSONS & INTERACTIVE MODULES) -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
   <!-- UNIFIED FOOTER -->
   <footer class="bg-white border-t-2 border-slate-200/80 mt-12">
     <div class="max-w-7xl mx-auto px-4 py-6 text-center space-y-1.5">
@@ -2120,6 +2126,77 @@ function buildInitialQuestions(lessons) {
       answer: 0,
       explanation: `Tổng hợp từ phần Ghi nhớ của ${l.sourceFile}: ${l.step6_remember.join(' • ')}`
     });
+
+    // 4. Dạng bài tập Đúng / Sai (True / False) bám sát phần Ghi nhớ
+    const isEven = Number(l.id.slice(-2)) % 2 === 0;
+    qs.push({
+      id: `Q-${l.id}-4`,
+      grade: l.grade,
+      lessonId: l.id,
+      lessonTitle: l.title,
+      type: 'tf',
+      difficulty: 'basic',
+      status: 'Giáo viên đã duyệt',
+      source: l.sourceFile,
+      question: isEven
+        ? `Đúng hay Sai (${l.title}): ${l.step6_remember[0]}`
+        : `Đúng hay Sai (${l.title}): Máy thông minh có thể tự suy nghĩ, có cảm xúc thật như con người và không bao giờ đoán sai.`,
+      options: ['✅ Đúng', '❌ Sai'],
+      answer: isEven ? 0 : 1,
+      explanation: isEven
+        ? `Chính xác! Đây là nội dung cốt lõi trong phần Ghi nhớ của ${l.sourceFile}.`
+        : `Sai! Máy thông minh học từ dữ liệu/luật do con người dạy, không có cảm xúc thật và có thể đoán sai nếu thiếu dữ liệu.`
+    });
+
+    // 5. Dạng bài tập Ghép cặp nối ý (Matching Pairs) từ thẻ trực quan & kiến thức bài học
+    const cards = l.visualCards || [
+      { emoji: '👀', label: 'Nhận thông tin' },
+      { emoji: '🧠', label: 'Xử lí dữ liệu' },
+      { emoji: '⚡', label: 'Phản hồi kết quả' }
+    ];
+    qs.push({
+      id: `Q-${l.id}-5`,
+      grade: l.grade,
+      lessonId: l.id,
+      lessonTitle: l.title,
+      type: 'match',
+      difficulty: 'apply',
+      status: 'Giáo viên đã duyệt',
+      source: l.sourceFile,
+      question: `Ghép cặp nối ý (${l.title}): Em hãy ghép biểu tượng/khái niệm ở cột trái với ý nghĩa tương ứng ở cột phải:`,
+      pairs: [
+        { left: `${cards[0]?.emoji || '🎯'} ${cards[0]?.label || 'Mục tiêu'}`, right: l.step1_goal.slice(0, 68) + (l.step1_goal.length > 68 ? '...' : '') },
+        { left: `${cards[1]?.emoji || '🌍'} ${cards[1]?.label || 'Ví dụ thực tế'}`, right: (l.step3_examples[0] || l.step6_remember[0]).replace(/^[^\wÀ-ỹ]+/, '').slice(0, 68) },
+        { left: `${cards[2]?.emoji || '📌'} ${cards[2]?.label || 'Ghi nhớ'}`, right: (l.step6_remember[1] || l.step6_remember[0]).slice(0, 68) }
+      ],
+      options: ['Hoàn thành ghép đúng cả 3 cặp ý'],
+      answer: 0,
+      explanation: `Tổng hợp 3 ý chính từ giáo án ${l.sourceFile}.`
+    });
+
+    // 6. Dạng bài tập Sắp xếp thứ tự các bước (Ordering Steps)
+    const gradeOrderSteps = {
+      1: ['1. Máy nghe hoặc nhìn qua mi-crô, ca-mê-ra', '2. Máy hiểu từ khoá và yêu cầu của người', '3. Máy tự làm theo việc được nhờ'],
+      2: ['1. Cho máy xem nhiều hình ví dụ rõ nét', '2. Nói tên thật đúng cho từng nhóm hình', '3. Lặp lại nhiều lần với nhiều kiểu khác nhau'],
+      3: ['1. Nhận dữ liệu điều kiện (Đầu vào)', '2. Kiểm tra quy tắc (Luật Nếu ... thì ...)', '3. Đưa ra quyết định phù hợp (Đầu ra)'],
+      4: ['1. Thu thập & chia nhóm dữ liệu rõ ràng', '2. Huấn luyện máy học từ ảnh mẫu', '3. Chạy thử, ghi lỗi và nâng cấp dữ liệu'],
+      5: ['1. Xác định vấn đề và thu thập dữ liệu đa dạng', '2. Huấn luyện mô hình AI & kiểm tra tỉ lệ %', '3. Kết nối chương trình và chịu trách nhiệm sử dụng']
+    };
+    qs.push({
+      id: `Q-${l.id}-6`,
+      grade: l.grade,
+      lessonId: l.id,
+      lessonTitle: l.title,
+      type: 'order',
+      difficulty: 'challenge',
+      status: 'Giáo viên đã duyệt',
+      source: l.sourceFile,
+      question: `Sắp xếp thứ tự (${l.title}): Em hãy sắp xếp 3 bước sau theo đúng trình tự hoạt động chuẩn xác:`,
+      steps: gradeOrderSteps[l.grade] || gradeOrderSteps[3],
+      options: ['Hoàn thành sắp xếp đúng thứ tự 3 bước'],
+      answer: 0,
+      explanation: `Trình tự chuẩn của chương trình AI Lớp ${l.grade}: ${(gradeOrderSteps[l.grade] || gradeOrderSteps[3]).join(' → ')}.`
+    });
   });
   return qs;
 }
@@ -2176,7 +2253,22 @@ let inlineTryFeedback = null;
 let inlineQuickCheckFeedback = null;
 
 // Practice, Exam, Game, Teacher filters
-let practiceState = { grade: null, difficulty: 'ALL', index: 0, answered: false, selectedOption: null, score: 0, streak: 0, shuffledPool: [] };
+let practiceState = {
+  grade: null,
+  difficulty: 'ALL',
+  typeFilter: 'ALL',
+  index: 0,
+  answered: false,
+  selectedOption: null,
+  isCorrect: false,
+  score: 0,
+  streak: 0,
+  shuffledPool: [],
+  matchLeftSelected: null,
+  matchRightOrder: [],
+  matchedPairs: {},
+  orderUserList: []
+};
 let examState = { active: false, finished: false, questions: [], userAnswers: {}, timeLeft: 0, timerId: null };
 let gameState = { activeGame: null, step: 0, score: 0, lives: 3, pool: [], answered: false, selectedIdx: null };
 let teacherFilterGrade = 'ALL';
@@ -2512,24 +2604,31 @@ function renderHomeView() {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           ${[1, 2, 3, 4, 5].map(g => {
             const meta = GRADE_META[g];
-            const gLessons = appState.lessons.filter(l => l.grade === g);
-            const doneCount = gLessons.filter(l => appState.progress.completedLessons.includes(l.id)).length;
-            const bigCard = g <= 2;
+            const gradeLessons = appState.lessons.filter(l => l.grade === g);
+            const doneCount = gradeLessons.filter(l => appState.progress.completedLessons.includes(l.id)).length;
+            const isSelected = Number(appState.selectedGrade) === g;
             return `
-              <button onclick="navigateTo('student', ${g}, 'lessons')"
-                class="kid-btn text-left bg-white rounded-3xl ${bigCard ? 'p-5 sm:p-6' : 'p-4 sm:p-5'} border-2 ${appState.selectedGrade === g ? 'border-sky-400 ring-2 ring-sky-100' : 'border-slate-100'} hover:border-sky-300 flex flex-col justify-between space-y-3">
+              <div onclick="navigateTo('student', ${g}, 'lessons')"
+                class="cursor-pointer bg-white rounded-3xl p-5 border-2 ${isSelected ? 'border-sky-500 ring-4 ring-sky-100' : 'border-slate-100 hover:border-sky-300'} shadow-xs hover:shadow-md transition flex flex-col justify-between">
                 <div>
-                  <div class="${bigCard ? 'w-14 h-14 text-3xl' : 'w-12 h-12 text-2xl'} rounded-2xl bg-gradient-to-br ${meta.grad} text-white flex items-center justify-center shadow mb-3">
-                    ${g === 1 ? '🐣' : g === 2 ? '🌱' : g === 3 ? '🚀' : g === 4 ? '💡' : '🌟'}
+                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${meta.grad} flex items-center justify-center text-3xl text-white shadow-sm mb-3">
+                    ${meta.badge.split(' ')[0]}
                   </div>
-                  <div class="font-display font-black ${bigCard ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-800 leading-snug">${meta.badge}</div>
-                  <p class="${bigCard ? 'text-sm' : 'text-xs'} text-slate-500 font-semibold mt-1.5">${meta.tagline}</p>
+                  <div class="inline-block ${meta.badgeBg} text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1.5">
+                    ${meta.badge}
+                  </div>
+                  <p class="text-xs font-bold text-slate-600 leading-relaxed">${meta.tagline}</p>
                 </div>
-                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-extrabold text-sky-700">
-                  <span>📚 ${gLessons.length} bài</span>
-                  <span>✅ ${doneCount}/${gLessons.length}</span>
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                  <div class="flex justify-between text-[11px] font-extrabold text-slate-500 mb-1">
+                    <span>Tiến độ: ${doneCount}/${gradeLessons.length} bài</span>
+                    <span>${Math.round((doneCount / Math.max(1, gradeLessons.length)) * 100)}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r ${meta.grad}" style="width: ${Math.round((doneCount / Math.max(1, gradeLessons.length)) * 100)}%"></div>
+                  </div>
                 </div>
-              </button>
+              </div>
             `;
           }).join('')}
         </div>
@@ -2539,138 +2638,110 @@ function renderHomeView() {
 }
 
 function renderStudentGradeView(grade) {
-  const g = Number(grade);
-  const meta = GRADE_META[g] || GRADE_META[1];
-  const isYoungKid = g <= 2;
-
+  const meta = GRADE_META[grade] || GRADE_META[1];
+  const isYoungKid = grade <= 2;
   const tabs = [
-    { id: 'lessons', label: '📚 Kho bài học' },
-    { id: 'learn', label: '🧠 Học kiến thức' },
+    { id: 'lessons', label: '📚 Kho bài học (12 bài)' },
+    { id: 'learn', label: '🧠 Học 6 bước' },
     { id: 'practice', label: '🎮 Luyện tập' },
-    { id: 'exam', label: '📝 Tự luyện đề' },
+    { id: 'exam', label: '📝 Đề tự luyện' },
     { id: 'games', label: '🏆 Trò chơi AI' },
     { id: 'progress', label: '📊 Kết quả' }
   ];
 
   let tabContent = '';
-  if (appState.studentTab === 'lessons') tabContent = renderTabLessonsCatalog(g);
-  else if (appState.studentTab === 'learn') tabContent = renderTabLearn6Steps(g);
-  else if (appState.studentTab === 'practice') tabContent = renderTabPractice(g);
-  else if (appState.studentTab === 'exam') tabContent = renderTabExamGenerator(g);
-  else if (appState.studentTab === 'games') tabContent = renderTabGames(g);
-  else tabContent = renderTabStudentProgress(g);
+  if (appState.studentTab === 'lessons') tabContent = renderTabLessons(grade);
+  else if (appState.studentTab === 'learn') tabContent = renderTabLearn(grade);
+  else if (appState.studentTab === 'practice') tabContent = renderTabPractice(grade);
+  else if (appState.studentTab === 'exam') tabContent = renderTabExamGenerator(grade);
+  else if (appState.studentTab === 'games') tabContent = renderTabGames(grade);
+  else tabContent = renderTabStudentProgress(grade);
 
   return `
     <div class="space-y-5 animate-pop">
-      <!-- Compact Grade Header & Sub-Navigation -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-100 shadow-xs space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="${meta.badgeBg} font-black ${isYoungKid ? 'text-sm sm:text-base px-3.5 py-1.5' : 'text-xs sm:text-sm px-3 py-1'} rounded-2xl">
-              ${meta.badge}
-            </span>
-            <span class="hidden sm:inline text-xs font-bold text-slate-500">${meta.tagline}</span>
+      <div class="bg-gradient-to-r ${meta.grad} text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">
+            <span>${meta.badge}</span> • <span>${escapeHtml(appState.studentProfile.name || 'Học sinh')} (${escapeHtml(appState.studentProfile.className)})</span>
           </div>
-          <div class="flex items-center gap-1">
-            ${[1, 2, 3, 4, 5].map(num => `
-              <button onclick="navigateTo('student', ${num}, appState.studentTab)"
-                class="w-8 h-8 rounded-xl font-black text-xs transition ${
-                  num === g ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-sky-100 text-slate-600'
-                }">
-                L${num}
-              </button>
-            `).join('')}
-          </div>
+          <h2 class="font-display font-black text-2xl sm:text-3xl mt-1">${meta.name} – Khám phá Trí tuệ nhân tạo</h2>
+          <p class="text-white/90 text-xs sm:text-sm font-bold mt-0.5">${meta.tagline}</p>
         </div>
-
-        <!-- 6 Functional Sub-tabs -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          ${tabs.map(t => {
-            const active = appState.studentTab === t.id || (t.id === 'lessons' && appState.studentTab === 'lessons');
-            return `
-              <button onclick="navigateTo('student', ${g}, '${t.id}')"
-                class="kid-btn ${isYoungKid ? 'py-3 px-3 text-sm sm:text-base' : 'py-2.5 px-3 text-xs sm:text-sm'} rounded-2xl font-black text-center transition ${
-                  active
-                    ? `bg-gradient-to-r ${meta.grad} text-white shadow`
-                    : 'bg-slate-50 hover:bg-sky-50 text-slate-700 border border-slate-200'
-                }">
-                ${t.label}
-              </button>
-            `;
-          }).join('')}
+        <div class="flex flex-wrap gap-1.5">
+          ${[1, 2, 3, 4, 5].map(g => `
+            <button onclick="navigateTo('student', ${g}, appState.studentTab)"
+              class="px-3 py-1.5 rounded-xl font-black text-xs transition ${
+                Number(grade) === g ? 'bg-white text-slate-900 shadow' : 'bg-white/20 hover:bg-white/30 text-white'
+              }">
+              Lớp ${g}
+            </button>
+          `).join('')}
         </div>
       </div>
 
-      <!-- Active Tab Viewport -->
+      <div class="flex flex-wrap gap-2">
+        ${tabs.map(t => `
+          <button onclick="navigateTo('student', ${grade}, '${t.id}')"
+            class="kid-btn ${isYoungKid ? 'px-5 py-3 text-sm sm:text-base' : 'px-4 py-2.5 text-xs sm:text-sm'} rounded-2xl font-extrabold transition ${
+              appState.studentTab === t.id
+                ? 'bg-sky-600 text-white shadow'
+                : 'bg-white hover:bg-sky-50 text-slate-700 border border-slate-200'
+            }">
+            ${t.label}
+          </button>
+        `).join('')}
+      </div>
+
       <div>${tabContent}</div>
     </div>
   `;
 }
 
-// --- TAB A: KHO BÀI HỌC (GROUPED BY TOPIC, LARGE VISUAL CARDS FOR LỚP 1-2) ---
-function renderTabLessonsCatalog(grade) {
+// --- TAB A: KHO 12 BÀI HỌC THEO CHỦ ĐỀ ---
+function renderTabLessons(grade) {
   const isYoungKid = grade <= 2;
-  const gradeLessons = appState.lessons.filter(l => l.grade === grade);
-  const topics = [...new Set(gradeLessons.map(l => l.topic))];
+  const lessons = appState.lessons.filter(l => l.grade === grade);
+  const topics = [...new Set(lessons.map(l => l.topic))];
 
   return `
     <div class="space-y-6">
       ${topics.map(topic => {
-        const lessonsInTopic = gradeLessons.filter(l => l.topic === topic);
+        const topicLessons = lessons.filter(l => l.topic === topic);
         return `
-          <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-slate-100 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-              <h3 class="font-display font-black ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-sky-800">
-                📂 ${escapeHtml(topic)}
-              </h3>
-              <span class="text-xs font-extrabold text-slate-400">${lessonsInTopic.length} bài học</span>
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3.5 py-1.5 rounded-2xl bg-sky-100 text-sky-900 font-display font-black text-sm sm:text-base">
+                📘 ${escapeHtml(topic)}
+              </span>
+              <span class="text-xs font-bold text-slate-400">(${topicLessons.length} bài)</span>
             </div>
 
-            <div class="grid grid-cols-1 ${isYoungKid ? 'md:grid-cols-2 gap-4' : 'sm:grid-cols-2 lg:grid-cols-3 gap-3.5'}">
-              ${lessonsInTopic.map(l => {
-                const done = appState.progress.completedLessons.includes(l.id);
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${topicLessons.map(l => {
+                const isDone = appState.progress.completedLessons.includes(l.id);
                 return `
-                  <div class="rounded-3xl ${isYoungKid ? 'p-5' : 'p-4'} border-2 ${done ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-slate-50/60'} flex flex-col justify-between space-y-3 hover:border-sky-300 transition">
-                    <div class="space-y-2.5">
-                      <div class="flex items-start justify-between gap-2">
-                        <div class="${isYoungKid ? 'w-14 h-14 text-3xl' : 'w-11 h-11 text-2xl'} rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0">
-                          ${l.icon}
-                        </div>
-                        <span class="text-xs font-black px-2.5 py-1 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                          ${done ? '✅ Đã học xong' : '⭐ +20 sao'}
+                  <div class="bg-white rounded-3xl p-5 border-2 ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-100 hover:border-sky-300'} shadow-xs flex flex-col justify-between transition">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-3xl sm:text-4xl">${l.icon}</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                          ${isDone ? '✅ Đã hoàn thành' : '📖 Chưa học'}
                         </span>
                       </div>
-
-                      <h4 class="font-display font-black ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base'} text-slate-800 leading-snug">
+                      <h3 class="font-display font-black ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-800 leading-snug">
                         ${escapeHtml(l.title)}
-                      </h4>
-
-                      <!-- Visual Mini Cards for Grade 1-2 -->
-                      ${isYoungKid && l.visualCards ? `
-                        <div class="grid grid-cols-3 gap-1.5 pt-1">
-                          ${l.visualCards.map(vc => `
-                            <div class="bg-white rounded-xl p-2 text-center border border-slate-100">
-                              <div class="text-2xl">${vc.emoji}</div>
-                              <div class="text-[11px] font-extrabold text-slate-700 mt-0.5 leading-tight">${escapeHtml(vc.label)}</div>
-                            </div>
-                          `).join('')}
-                        </div>
-                      ` : `
-                        <p class="text-xs text-slate-600 font-semibold line-clamp-2">${escapeHtml(l.step1_goal)}</p>
-                      `}
+                      </h3>
+                      <p class="${isYoungKid ? 'text-sm' : 'text-xs'} text-slate-600 font-semibold mt-2 line-clamp-3">
+                        ${escapeHtml(l.step1_goal)}
+                      </p>
                     </div>
 
-                    <div class="pt-2 flex items-center gap-2">
-                      <button onclick="activeStepLessonId='${l.id}'; activeLessonStep=1; inlineTryFeedback=null; inlineQuickCheckFeedback=null; navigateTo('student', ${grade}, 'learn', '${l.id}')"
-                        class="flex-1 kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black ${isYoungKid ? 'py-3.5 text-base' : 'py-2.5 text-xs sm:text-sm'} rounded-2xl text-center">
-                        ${done ? '🔄 Ôn lại bài' : '▶️ Bắt đầu học'}
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(l.sourceFile)}</span>
+                      <button onclick="navigateTo('student', ${grade}, 'learn', '${l.id}')"
+                        class="kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black ${isYoungKid ? 'px-5 py-2.5 text-sm' : 'px-4 py-2 text-xs'} rounded-xl shrink-0">
+                        ${isDone ? 'Ôn lại bài →' : 'Vào học →'}
                       </button>
-                      ${isYoungKid ? `
-                        <button data-narration="${escapeHtml(l.title + '. ' + l.step1_goal)}" onclick="speakVietnamese(this.dataset.narration)"
-                          title="Nghe giới thiệu bài" class="kid-btn bg-amber-300 hover:bg-amber-400 text-slate-900 font-black p-3.5 rounded-2xl text-lg shrink-0">
-                          🔊
-                        </button>
-                      ` : ''}
                     </div>
                   </div>
                 `;
@@ -2684,10 +2755,41 @@ function renderTabLessonsCatalog(grade) {
 }
 
 // --- TAB B: HỌC KIẾN THỨC AI TUẦN TỰ 6 BƯỚC ---
-function renderTabLearn6Steps(grade) {
+function advanceLessonStep(nextStep) {
+  playTone('correct');
+  activeLessonStep = Math.min(6, Math.max(1, nextStep));
+  renderApp();
+  window.scrollTo({ top: 140, behavior: 'smooth' });
+}
+
+function jumpToLessonStep(stepNum) {
+  if (stepNum <= activeLessonStep) {
+    playTone('click');
+    activeLessonStep = stepNum;
+    renderApp();
+  } else {
+    playTone('wrong');
+    showToast(`Em hãy học xong Phần ${activeLessonStep} và bấm nút "Em đã học phần này" để mở khóa Phần ${stepNum} nhé!`, 'warn');
+  }
+}
+
+function handleInlineTry(lessonId, idx) {
+  const lesson = appState.lessons.find(l => l.id === lessonId);
+  if (!lesson) return;
+  const opt = lesson.step4_try.options[idx];
+  if (!opt) return;
+  playTone(opt.correct ? 'correct' : 'wrong');
+  inlineTryFeedback = {
+    correct: opt.correct,
+    text: opt.feedback
+  };
+  renderApp();
+}
+
+function renderTabLearn(grade) {
   const isYoungKid = grade <= 2;
   const gradeLessons = appState.lessons.filter(l => l.grade === grade);
-  const lesson = gradeLessons.find(l => l.id === appState.activeLessonId) || gradeLessons[0];
+  let lesson = gradeLessons.find(l => l.id === appState.activeLessonId) || gradeLessons[0];
   if (!lesson) return '';
 
   if (activeStepLessonId !== lesson.id) {
@@ -2698,152 +2800,173 @@ function renderTabLearn6Steps(grade) {
   }
 
   const isCompleted = appState.progress.completedLessons.includes(lesson.id);
-
-  const stepMeta = [
-    { num: 1, icon: '🎯', title: '1. Em sẽ học gì?' },
-    { num: 2, icon: '🔍', title: '2. Khám phá' },
-    { num: 3, icon: '🌍', title: '3. Ví dụ thực tế' },
-    { num: 4, icon: '🖐️', title: '4. Em hãy thử' },
-    { num: 5, icon: '⚡', title: '5. Kiểm tra nhanh' },
-    { num: 6, icon: '📌', title: '6. Em ghi nhớ' }
+  const stepNames = [
+    { num: 1, title: '1. Mục tiêu', icon: '🎯' },
+    { num: 2, title: '2. Khám phá', icon: '💡' },
+    { num: 3, title: '3. Ví dụ thực tế', icon: '🌍' },
+    { num: 4, title: '4. Em hãy thử', icon: '🎮' },
+    { num: 5, title: '5. Kiểm tra nhanh', icon: '❓' },
+    { num: 6, title: '6. Em ghi nhớ', icon: '📌' }
   ];
 
-  const stepNarrationMap = {
-    1: `Phần 1: Em sẽ học gì? ${lesson.step1_goal}`,
-    2: `Phần 2: Khám phá kiến thức. ${lesson.step2_explore}`,
-    3: `Phần 3: Ví dụ trong cuộc sống. ${lesson.step3_examples.join('. ')}`,
-    4: `Phần 4: Em hãy thử. ${lesson.step4_try.prompt}`,
-    5: `Phần 5: Câu hỏi kiểm tra nhanh. ${lesson.step5_quickCheck.question}`,
-    6: `Phần 6: Em ghi nhớ. ${lesson.step6_remember.join('. ')}`
-  };
-
-  let stepCardHtml = '';
-  const bodyTextCls = isYoungKid ? 'text-base sm:text-xl leading-relaxed' : 'text-sm sm:text-base leading-relaxed';
-  const headingTextCls = isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl';
-  const nextBtnCls = isYoungKid
-    ? 'w-full sm:w-auto kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-7 py-4 rounded-2xl text-base sm:text-lg shadow-md'
-    : 'w-full sm:w-auto kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base shadow-md';
-
+  let currentStepContent = '';
   if (activeLessonStep === 1) {
-    stepCardHtml = `
-      <div class="bg-sky-50/90 rounded-3xl p-5 sm:p-7 border-2 border-sky-200 space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls} text-sky-900">🎯 Phần 1: Em sẽ học gì?</div>
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-sky-800">🎯 Phần 1: Sau bài học này, em sẽ:</h4>
+          <button data-narration="${escapeHtml(lesson.step1_goal)}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        <div class="p-5 rounded-2xl bg-sky-50 border-2 border-sky-200 font-extrabold ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-800 leading-relaxed">
+          ${escapeHtml(lesson.step1_goal)}
+        </div>
         ${renderVisualIllustration(lesson)}
-        <p class="${bodyTextCls} font-bold text-slate-800">${escapeHtml(lesson.step1_goal)}</p>
-        <div class="pt-2 border-t border-sky-200/70 flex justify-end">
-          <button onclick="advanceLessonStep(2)" class="${nextBtnCls}">
+        <div class="pt-2 flex justify-end">
+          <button onclick="advanceLessonStep(2)" class="kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl">
             ✅ Em đã học phần này → Sang Phần 2
           </button>
         </div>
       </div>
     `;
   } else if (activeLessonStep === 2) {
-    stepCardHtml = `
-      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-indigo-100 shadow-xs space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls} text-indigo-900">🔍 Phần 2: Khám phá kiến thức</div>
-        ${isYoungKid ? renderVisualIllustration(lesson) : ''}
-        <p class="${bodyTextCls} font-bold text-slate-700">${escapeHtml(lesson.step2_explore)}</p>
-        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button onclick="activeLessonStep=1; renderApp();" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 px-3 py-2">← Xem lại Phần 1</button>
-          <button onclick="advanceLessonStep(3)" class="${nextBtnCls}">
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-indigo-800">💡 Phần 2: Khám phá kiến thức mới</h4>
+          <button data-narration="${escapeHtml(lesson.step2_explore)}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        ${renderVisualIllustration(lesson)}
+        <div class="p-5 sm:p-6 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 font-bold ${isYoungKid ? 'text-lg sm:text-xl leading-loose' : 'text-base sm:text-lg leading-relaxed'} text-slate-800">
+          ${escapeHtml(lesson.step2_explore)}
+        </div>
+        <div class="pt-2 flex justify-between gap-2">
+          <button onclick="jumpToLessonStep(1)" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs sm:text-sm text-slate-700">← Phần 1</button>
+          <button onclick="advanceLessonStep(3)" class="kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl">
             ✅ Em đã học phần này → Sang Phần 3
           </button>
         </div>
       </div>
     `;
   } else if (activeLessonStep === 3) {
-    stepCardHtml = `
-      <div class="bg-emerald-50/80 rounded-3xl p-5 sm:p-7 border-2 border-emerald-200 space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls} text-emerald-900">🌍 Phần 3: Ví dụ trong cuộc sống</div>
-        <div class="grid grid-cols-1 gap-3">
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-teal-800">🌍 Phần 3: Ví dụ trong cuộc sống</h4>
+          <button data-narration="${escapeHtml(lesson.step3_examples.join('. '))}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        <div class="space-y-3">
           ${lesson.step3_examples.map(ex => `
-            <div class="bg-white rounded-2xl p-4 border border-emerald-200 ${bodyTextCls} font-extrabold text-slate-800 flex items-center justify-between gap-3">
-              <span>${escapeHtml(ex)}</span>
-              ${isYoungKid ? `<button data-narration="${escapeHtml(ex)}" onclick="speakVietnamese(this.dataset.narration)" class="p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-base shrink-0">🔊</button>` : ''}
+            <div class="p-4 sm:p-5 rounded-2xl bg-teal-50/70 border-2 border-teal-200 font-extrabold ${isYoungKid ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} text-slate-800">
+              ${escapeHtml(ex)}
             </div>
           `).join('')}
         </div>
-        <div class="pt-2 border-t border-emerald-200/70 flex flex-wrap items-center justify-between gap-2">
-          <button onclick="activeLessonStep=2; renderApp();" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 px-3 py-2">← Xem lại Phần 2</button>
-          <button onclick="advanceLessonStep(4)" class="${nextBtnCls}">
+        <div class="pt-2 flex justify-between gap-2">
+          <button onclick="jumpToLessonStep(2)" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs sm:text-sm text-slate-700">← Phần 2</button>
+          <button onclick="advanceLessonStep(4)" class="kid-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl">
             ✅ Em đã học phần này → Sang Phần 4
           </button>
         </div>
       </div>
     `;
   } else if (activeLessonStep === 4) {
-    const canProceedStep4 = inlineTryFeedback !== null || isCompleted;
-    stepCardHtml = `
-      <div class="bg-amber-50/90 rounded-3xl p-5 sm:p-7 border-2 border-amber-200 space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls} text-amber-900">🖐️ Phần 4: Em hãy thử</div>
-        <p class="${bodyTextCls} font-extrabold text-slate-800">${escapeHtml(lesson.step4_try.prompt)}</p>
-        <div class="grid grid-cols-1 gap-3">
+    const canProceedStep4 = inlineTryFeedback && inlineTryFeedback.correct;
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-amber-800">🎮 Phần 4: Em hãy thử sức!</h4>
+          <button data-narration="${escapeHtml(lesson.step4_try.prompt)}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-200 font-extrabold ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-800">
+          ${escapeHtml(lesson.step4_try.prompt)}
+        </div>
+        <div class="space-y-2.5">
           ${lesson.step4_try.options.map((opt, idx) => `
             <button onclick="handleInlineTry('${lesson.id}', ${idx})"
-              class="kid-btn text-left bg-white hover:bg-amber-100 border-2 border-amber-300 ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-4 text-sm sm:text-base'} rounded-2xl font-extrabold text-slate-800">
+              class="w-full kid-btn text-left ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-4 text-sm sm:text-base'} rounded-2xl border-2 bg-white hover:bg-amber-50 border-amber-200 font-extrabold text-slate-800">
               ${escapeHtml(opt.label)}
             </button>
           `).join('')}
         </div>
         ${inlineTryFeedback ? `
-          <div class="p-4 rounded-2xl ${inlineTryFeedback.correct ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-900 border border-rose-300'} ${isYoungKid ? 'text-base' : 'text-sm'} font-extrabold">
-            ${escapeHtml(inlineTryFeedback.feedback)}
+          <div class="p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base animate-pop ${inlineTryFeedback.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}">
+            ${escapeHtml(inlineTryFeedback.text)}
           </div>
         ` : ''}
-        <div class="pt-2 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2">
-          <button onclick="activeLessonStep=3; renderApp();" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 px-3 py-2">← Xem lại Phần 3</button>
-          ${canProceedStep4
-            ? `<button onclick="advanceLessonStep(5)" class="${nextBtnCls}">✅ Em đã thử xong → Sang Phần 5</button>`
-            : `<span class="text-xs sm:text-sm font-extrabold text-amber-800">👆 Em hãy chọn một đáp án thử sức ở trên trước nhé!</span>`
-          }
+        <div class="pt-2 flex justify-between gap-2">
+          <button onclick="jumpToLessonStep(3)" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs sm:text-sm text-slate-700">← Phần 3</button>
+          <button onclick="advanceLessonStep(5)" ${!canProceedStep4 ? 'disabled' : ''}
+            class="kid-btn bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl">
+            ${canProceedStep4 ? '✅ Em đã học phần này → Sang Phần 5' : '🔒 Chọn đáp án đúng để mở Phần 5'}
+          </button>
         </div>
       </div>
     `;
   } else if (activeLessonStep === 5) {
-    const canProceedStep5 = (inlineQuickCheckFeedback && inlineQuickCheckFeedback.correct) || isCompleted;
-    stepCardHtml = `
-      <div class="bg-purple-50/90 rounded-3xl p-5 sm:p-7 border-2 border-purple-200 space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls} text-purple-900">⚡ Phần 5: Câu hỏi kiểm tra nhanh</div>
-        <p class="${bodyTextCls} font-extrabold text-slate-800">${escapeHtml(lesson.step5_quickCheck.question)}</p>
-        <div class="space-y-3">
+    const canProceedStep5 = inlineQuickCheckFeedback && inlineQuickCheckFeedback.correct;
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-purple-800">❓ Phần 5: Câu hỏi kiểm tra nhanh</h4>
+          <button data-narration="${escapeHtml(lesson.step5_quickCheck.question)}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        <div class="p-5 rounded-2xl bg-purple-50 border-2 border-purple-200 font-extrabold ${isYoungKid ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-800">
+          ${escapeHtml(lesson.step5_quickCheck.question)}
+        </div>
+        <div class="space-y-2.5">
           ${lesson.step5_quickCheck.options.map((opt, idx) => `
             <button onclick="handleInlineQuickCheck('${lesson.id}', ${idx})"
-              class="w-full kid-btn text-left bg-white hover:bg-purple-100 border-2 border-purple-200 ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-3.5 text-sm sm:text-base'} rounded-2xl font-extrabold text-slate-800 flex items-center gap-3">
+              class="w-full kid-btn text-left ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-4 text-sm sm:text-base'} rounded-2xl border-2 bg-white hover:bg-purple-50 border-purple-200 font-extrabold text-slate-800 flex items-center gap-3">
               <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-black shrink-0">${String.fromCharCode(65 + idx)}</span>
               <span>${escapeHtml(opt)}</span>
             </button>
           `).join('')}
         </div>
         ${inlineQuickCheckFeedback ? `
-          <div class="p-4 rounded-2xl ${inlineQuickCheckFeedback.correct ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-900 border border-rose-300'} ${isYoungKid ? 'text-base' : 'text-sm'} font-extrabold">
+          <div class="p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base animate-pop ${inlineQuickCheckFeedback.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}">
             ${escapeHtml(inlineQuickCheckFeedback.text)}
           </div>
         ` : ''}
-        <div class="pt-2 border-t border-purple-200/70 flex flex-wrap items-center justify-between gap-2">
-          <button onclick="activeLessonStep=4; renderApp();" class="text-xs sm:text-sm font-extrabold text-slate-500 hover:text-slate-800 px-3 py-2">← Xem lại Phần 4</button>
-          ${canProceedStep5
-            ? `<button onclick="advanceLessonStep(6)" class="${nextBtnCls}">✅ Chính xác! → Sang Phần 6 Ghi nhớ</button>`
-            : `<span class="text-xs sm:text-sm font-extrabold text-purple-800">👆 Em hãy trả lời đúng câu hỏi trên để mở khóa Phần 6 nhé!</span>`
-          }
+        <div class="pt-2 flex justify-between gap-2">
+          <button onclick="jumpToLessonStep(4)" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs sm:text-sm text-slate-700">← Phần 4</button>
+          <button onclick="advanceLessonStep(6)" ${!canProceedStep5 ? 'disabled' : ''}
+            class="kid-btn bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl">
+            ${canProceedStep5 ? '✅ Em đã học phần này → Sang Phần 6' : '🔒 Trả lời đúng để mở Phần 6'}
+          </button>
         </div>
       </div>
     `;
   } else {
-    stepCardHtml = `
-      <div class="bg-gradient-to-r from-sky-600 to-indigo-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-5 animate-pop">
-        <div class="font-display font-black ${headingTextCls}">📌 Phần 6: Em ghi nhớ</div>
-        <ul class="space-y-3 ${bodyTextCls} font-bold text-sky-50 list-disc pl-6">
-          ${lesson.step6_remember.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
-        </ul>
-        <div class="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="activeLessonStep=5; renderApp();" class="text-xs sm:text-sm font-extrabold text-sky-200 hover:text-white px-3 py-2">← Xem lại Phần 5</button>
-          <div class="flex flex-wrap gap-2.5">
-            <button onclick="completeLesson('${lesson.id}')" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black ${isYoungKid ? 'px-6 py-4 text-base sm:text-lg' : 'px-6 py-3 text-sm'} rounded-2xl shadow">
-              ${isCompleted ? '✅ Đã hoàn thành bài (+20 sao)' : '🎉 Hoàn thành bài học (+20 sao)'}
+    const nextIdx = gradeLessons.findIndex(l => l.id === lesson.id) + 1;
+    const nextLesson = gradeLessons[nextIdx] || null;
+    currentStepContent = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'} text-emerald-800">📌 Phần 6: Em cần ghi nhớ</h4>
+          <button data-narration="${escapeHtml(lesson.step6_remember.join('. '))}" onclick="speakVietnamese(this.dataset.narration)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">🔊 Nghe đọc</button>
+        </div>
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 space-y-3">
+          ${lesson.step6_remember.map((line, i) => `
+            <div class="flex items-start gap-3 font-black ${isYoungKid ? 'text-base sm:text-xl' : 'text-sm sm:text-lg'} text-emerald-950">
+              <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">${i + 1}</span>
+              <span>${escapeHtml(line)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="jumpToLessonStep(5)" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-xs sm:text-sm text-slate-700">← Phần 5</button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="completeLesson('${lesson.id}')"
+              class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black ${isYoungKid ? 'px-7 py-4 text-base sm:text-lg' : 'px-6 py-3.5 text-sm sm:text-base'} rounded-2xl shadow-md">
+              ${isCompleted ? '🏆 Đã nhận +20 sao hoàn thành' : '🌟 Hoàn thành bài học (+20 sao)'}
             </button>
-            <button onclick="navigateTo('student', ${grade}, 'practice')" class="kid-btn bg-white/20 hover:bg-white/30 text-white font-extrabold ${isYoungKid ? 'px-5 py-4 text-base' : 'px-5 py-3 text-sm'} rounded-2xl">
-              🎮 Luyện tập ngay →
-            </button>
+            ${nextLesson ? `
+              <button onclick="navigateTo('student', ${grade}, 'learn', '${nextLesson.id}')"
+                class="kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black px-5 py-3.5 rounded-2xl text-xs sm:text-sm">
+                Bài tiếp theo: ${escapeHtml(nextLesson.title.split(':')[0])} →
+              </button>
+            ` : ''}
           </div>
         </div>
       </div>
@@ -2851,90 +2974,476 @@ function renderTabLearn6Steps(grade) {
   }
 
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Lesson Selector Sidebar -->
-      <div class="lg:col-span-4 xl:col-span-3 bg-white rounded-3xl p-4 border-2 border-slate-100 shadow-xs space-y-2 lg:max-h-[78vh] lg:overflow-y-auto">
-        <div class="font-display font-black text-sm text-slate-700 px-2 pb-2 border-b border-slate-100">
-          📑 Danh sách 12 bài Lớp ${grade}
+    <div class="max-w-4xl mx-auto space-y-5">
+      <!-- Lesson Header & Switcher -->
+      <div class="bg-white rounded-3xl p-5 border-2 border-slate-100 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold text-sky-600">${escapeHtml(lesson.topic)} • ${escapeHtml(lesson.sourceFile)}</div>
+          <h3 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-2xl'} text-slate-800 mt-0.5">
+            ${lesson.icon} ${escapeHtml(lesson.title)}
+          </h3>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
-          ${gradeLessons.map(l => {
-            const active = l.id === lesson.id;
-            const done = appState.progress.completedLessons.includes(l.id);
-            return `
-              <button onclick="activeStepLessonId='${l.id}'; activeLessonStep=1; inlineTryFeedback=null; inlineQuickCheckFeedback=null; navigateTo('student', ${grade}, 'learn', '${l.id}')"
-                class="w-full text-left ${isYoungKid ? 'p-3 text-sm' : 'p-2.5 text-xs'} rounded-2xl font-extrabold flex items-center justify-between gap-2 transition ${
-                  active ? 'bg-sky-600 text-white shadow-xs' : 'hover:bg-slate-100 text-slate-700'
-                }">
-                <span class="truncate">${l.icon} ${escapeHtml(l.title)}</span>
-                <span class="shrink-0">${done ? '✅' : ''}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+        <select onchange="navigateTo('student', ${grade}, 'learn', this.value)"
+          class="p-2.5 rounded-2xl border-2 border-slate-200 font-extrabold text-xs sm:text-sm text-slate-800 max-w-full">
+          ${gradeLessons.map(l => `<option value="${l.id}" ${l.id === lesson.id ? 'selected' : ''}>${escapeHtml(l.title)}</option>`).join('')}
+        </select>
       </div>
 
-      <!-- Sequential 6-Step Pedagogical Content -->
-      <div class="lg:col-span-8 xl:col-span-9 space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-sky-100 shadow-xs flex flex-wrap items-center justify-between gap-3">
-          <div class="flex-1">
-            <div class="text-xs font-extrabold text-sky-600">${escapeHtml(lesson.topic)}</div>
-            <h2 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-3xl' : 'text-lg sm:text-2xl'} text-slate-800 mt-1 flex items-center gap-2">
-              <span class="shrink-0">${lesson.icon}</span> <span>${escapeHtml(lesson.title)}</span>
-            </h2>
-            <div class="text-[11px] font-bold text-slate-400 mt-1">Nguồn: ${escapeHtml(lesson.sourceFile)} • [${escapeHtml(lesson.sourceStatus)}]</div>
-          </div>
-          <button data-narration="${escapeHtml(stepNarrationMap[activeLessonStep])}" onclick="speakVietnamese(this.dataset.narration)"
-            class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black ${isYoungKid ? 'px-5 py-3.5 text-sm sm:text-base' : 'px-4 py-2.5 text-xs'} rounded-2xl flex items-center gap-1.5 shrink-0">
-            <span>🔊</span> Nghe đọc phần ${activeLessonStep}
-          </button>
-        </div>
+      <!-- 6-Step Sequential Progress Stepper -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        ${stepNames.map(st => {
+          const isCurrent = activeLessonStep === st.num;
+          const isUnlocked = st.num <= activeLessonStep;
+          return `
+            <button onclick="jumpToLessonStep(${st.num})"
+              class="p-3 rounded-2xl border-2 text-left font-extrabold text-xs transition ${
+                isCurrent
+                  ? 'bg-sky-600 border-sky-700 text-white shadow'
+                  : isUnlocked
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900 hover:bg-emerald-100'
+                    : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+              }">
+              <div class="flex items-center justify-between mb-0.5">
+                <span>${st.icon}</span>
+                <span>${isCurrent ? 'Đang học' : isUnlocked ? '✓' : '🔒'}</span>
+              </div>
+              <div class="truncate">${st.title}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
 
-        <!-- 6-Step Progress Strip -->
-        <div class="bg-white rounded-3xl p-3 sm:p-4 border-2 border-slate-100 shadow-xs">
-          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
-            ${stepMeta.map(st => {
-              const isCurrent = st.num === activeLessonStep;
-              const isUnlocked = st.num <= activeLessonStep || isCompleted;
-              return `
-                <button ${isUnlocked ? `onclick="activeLessonStep=${st.num}; renderApp();"` : 'disabled'}
-                  class="p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
-                    isCurrent
-                      ? 'bg-sky-600 border-sky-700 text-white shadow-xs'
-                      : isUnlocked
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900 hover:bg-emerald-100'
-                        : 'bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed'
-                  }">
-                  <div class="flex items-center justify-between text-xs font-black">
-                    <span>${st.icon}</span>
-                    <span>${st.num < activeLessonStep || isCompleted ? '✅' : isCurrent ? '📍' : '🔒'}</span>
-                  </div>
-                  <div class="text-[11px] font-extrabold mt-1 leading-tight">${st.title}</div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        ${stepCardHtml}
+      <!-- Active Step Content Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-sky-100 shadow-sm animate-pop">
+        ${currentStepContent}
       </div>
     </div>
   `;
 }
 
-function advanceLessonStep(nextStep) {
-  playTone('correct');
-  activeLessonStep = nextStep;
-  renderApp();
-  window.scrollTo({ top: 120, behavior: 'smooth' });
+// --- TAB C: LUYỆN TẬP TƯƠNG TÁC CÓ PHÂN HÓA 3 MỨC ĐỘ & ĐA DẠNG DẠNG BÀI ---
+function initPracticeSession(grade, difficulty = practiceState.difficulty || 'ALL', typeFilter = practiceState.typeFilter || 'ALL') {
+  let approved = getApprovedQuestionsByGrade(grade);
+  if (difficulty !== 'ALL') {
+    const filtered = approved.filter(q => q.difficulty === difficulty);
+    if (filtered.length > 0) approved = filtered;
+  }
+  if (typeFilter !== 'ALL') {
+    const filteredType = approved.filter(q => q.type === typeFilter);
+    if (filteredType.length > 0) approved = filteredType;
+  }
+
+  const prepared = shuffleArray(approved).map(q => {
+    if (q.type === 'match' && Array.isArray(q.pairs)) {
+      return {
+        ...q,
+        shuffledOptions: ['Hoàn thành ghép cặp'],
+        shuffledAnswer: 0
+      };
+    }
+    if (q.type === 'order' && Array.isArray(q.steps)) {
+      return {
+        ...q,
+        shuffledOptions: ['Hoàn thành sắp xếp'],
+        shuffledAnswer: 0
+      };
+    }
+    const correctText = q.options[q.answer];
+    const shuffledOptions = q.type === 'tf' ? [...q.options] : shuffleArray(q.options);
+    return {
+      ...q,
+      shuffledOptions,
+      shuffledAnswer: shuffledOptions.indexOf(correctText)
+    };
+  });
+
+  practiceState = {
+    grade,
+    difficulty,
+    typeFilter,
+    index: 0,
+    answered: false,
+    selectedOption: null,
+    isCorrect: false,
+    score: practiceState.grade === grade ? practiceState.score : 0,
+    streak: practiceState.grade === grade ? practiceState.streak : 0,
+    shuffledPool: prepared,
+    matchLeftSelected: null,
+    matchRightOrder: [],
+    matchedPairs: {},
+    orderUserList: []
+  };
+  setupInteractiveQuestionState();
 }
 
-function handleInlineTry(lessonId, idx) {
-  const lesson = appState.lessons.find(l => l.id === lessonId);
-  if (!lesson) return;
-  const chosen = lesson.step4_try.options[idx];
-  inlineTryFeedback = { correct: chosen.correct, feedback: chosen.feedback };
-  playTone(chosen.correct ? 'correct' : 'wrong');
+function setupInteractiveQuestionState() {
+  const pool = practiceState.shuffledPool;
+  if (!pool || pool.length === 0) return;
+  const current = pool[practiceState.index % pool.length];
+  practiceState.matchLeftSelected = null;
+  practiceState.matchedPairs = {};
+  if (current.type === 'match' && Array.isArray(current.pairs)) {
+    practiceState.matchRightOrder = shuffleArray(current.pairs.map((p, idx) => ({ idx, text: p.right })));
+  } else {
+    practiceState.matchRightOrder = [];
+  }
+  if (current.type === 'order' && Array.isArray(current.steps)) {
+    let mixed = shuffleArray([...current.steps]);
+    if (mixed.join('|') === current.steps.join('|') && mixed.length > 1) {
+      [mixed[0], mixed[1]] = [mixed[1], mixed[0]];
+    }
+    practiceState.orderUserList = mixed;
+  } else {
+    practiceState.orderUserList = [];
+  }
+}
+
+function changePracticeDifficulty(grade, diff) {
+  playTone('click');
+  initPracticeSession(grade, diff, practiceState.typeFilter || 'ALL');
+  renderApp();
+}
+
+function changePracticeType(grade, tFilter) {
+  playTone('click');
+  initPracticeSession(grade, practiceState.difficulty || 'ALL', tFilter);
+  renderApp();
+}
+
+function selectMatchLeft(leftIdx) {
+  if (practiceState.answered) return;
+  if (practiceState.matchedPairs[leftIdx] !== undefined) return;
+  playTone('click');
+  practiceState.matchLeftSelected = leftIdx;
+  renderApp();
+}
+
+function selectMatchRight(rightOriginalIdx) {
+  if (practiceState.answered) return;
+  const leftIdx = practiceState.matchLeftSelected;
+  if (leftIdx === null) {
+    showToast('Em hãy bấm chọn một ô ở Cột Trái trước nhé!', 'info');
+    return;
+  }
+  const current = practiceState.shuffledPool[practiceState.index % practiceState.shuffledPool.length];
+  if (leftIdx === rightOriginalIdx) {
+    playTone('correct');
+    practiceState.matchedPairs[leftIdx] = rightOriginalIdx;
+    practiceState.matchLeftSelected = null;
+    if (Object.keys(practiceState.matchedPairs).length === current.pairs.length) {
+      practiceState.answered = true;
+      practiceState.isCorrect = true;
+      practiceState.score += 15;
+      practiceState.streak += 1;
+      appState.progress.totalAnswered += 1;
+      appState.progress.correctAnswered += 1;
+      appState.progress.points += 15;
+      saveState();
+      playTone('win');
+    }
+  } else {
+    playTone('wrong');
+    practiceState.matchLeftSelected = null;
+    showToast('Chưa khớp cặp rồi, em thử chọn lại ô bên phải khác nhé!', 'warn');
+  }
+  renderApp();
+}
+
+function moveOrderStep(idx, dir) {
+  if (practiceState.answered) return;
+  const target = idx + dir;
+  const list = practiceState.orderUserList;
+  if (target < 0 || target >= list.length) return;
+  playTone('click');
+  [list[idx], list[target]] = [list[target], list[idx]];
+  renderApp();
+}
+
+function submitOrderAnswer() {
+  if (practiceState.answered) return;
+  const current = practiceState.shuffledPool[practiceState.index % practiceState.shuffledPool.length];
+  const isRight = practiceState.orderUserList.join('|||') === current.steps.join('|||');
+  practiceState.answered = true;
+  practiceState.isCorrect = isRight;
+  appState.progress.totalAnswered += 1;
+  if (isRight) {
+    playTone('win');
+    practiceState.score += 15;
+    practiceState.streak += 1;
+    appState.progress.correctAnswered += 1;
+    appState.progress.points += 15;
+  } else {
+    playTone('wrong');
+    practiceState.streak = 0;
+  }
+  saveState();
+  renderApp();
+}
+
+function renderTabPractice(grade) {
+  const isYoungKid = grade <= 2;
+  if (practiceState.grade !== grade || practiceState.shuffledPool.length === 0) {
+    initPracticeSession(grade, practiceState.difficulty || 'ALL', practiceState.typeFilter || 'ALL');
+  }
+  const pool = practiceState.shuffledPool;
+  if (pool.length === 0) {
+    return `<div class="bg-white rounded-3xl p-8 text-center font-bold text-slate-600">Chưa có câu hỏi được giáo viên duyệt cho Lớp ${grade}.</div>`;
+  }
+
+  const current = pool[practiceState.index % pool.length];
+  const diffBadges = {
+    basic: { label: '🟢 Mức 1: Nhận biết', cls: 'bg-emerald-100 text-emerald-800' },
+    apply: { label: '🟡 Mức 2: Hiểu & Vận dụng', cls: 'bg-amber-100 text-amber-800' },
+    challenge: { label: '🔴 Mức 3: Thử thách tư duy', cls: 'bg-rose-100 text-rose-800' }
+  };
+  const typeBadges = {
+    mcq: '🔘 Trắc nghiệm',
+    tf: '⚖️ Đúng / Sai',
+    match: '🔗 Ghép cặp',
+    order: '🔢 Sắp xếp thứ tự'
+  };
+  const dInfo = diffBadges[current.difficulty] || diffBadges.basic;
+
+  let interactionAreaHtml = '';
+  if (current.type === 'match' && Array.isArray(current.pairs)) {
+    const matchedRights = Object.values(practiceState.matchedPairs);
+    interactionAreaHtml = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="space-y-2.5">
+          <div class="text-xs font-black text-sky-700 uppercase">Cột A: Khái niệm / Hình ảnh</div>
+          ${current.pairs.map((p, idx) => {
+            const isMatched = practiceState.matchedPairs[idx] !== undefined;
+            const isSel = practiceState.matchLeftSelected === idx;
+            return `
+              <button onclick="selectMatchLeft(${idx})" ${isMatched ? 'disabled' : ''}
+                class="w-full kid-btn text-left p-4 rounded-2xl border-2 font-extrabold text-sm transition ${
+                  isMatched
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+                    : isSel
+                      ? 'bg-sky-600 border-sky-700 text-white shadow'
+                      : 'bg-sky-50/70 hover:bg-sky-100 border-sky-200 text-slate-800'
+                }">
+                ${isMatched ? '✅ ' : isSel ? '👉 ' : ''}${escapeHtml(p.left)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="space-y-2.5">
+          <div class="text-xs font-black text-indigo-700 uppercase">Cột B: Ý nghĩa tương ứng</div>
+          ${practiceState.matchRightOrder.map(item => {
+            const isMatched = matchedRights.includes(item.idx);
+            return `
+              <button onclick="selectMatchRight(${item.idx})" ${isMatched ? 'disabled' : ''}
+                class="w-full kid-btn text-left p-4 rounded-2xl border-2 font-bold text-xs sm:text-sm transition ${
+                  isMatched
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+                    : 'bg-white hover:bg-indigo-50 border-indigo-200 text-slate-700'
+                }">
+                ${isMatched ? '✅ ' : ''}${escapeHtml(item.text)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  } else if (current.type === 'order' && Array.isArray(practiceState.orderUserList)) {
+    interactionAreaHtml = `
+      <div class="space-y-3">
+        <div class="text-xs font-bold text-slate-500">Bấm nút ⬆️ hoặc ⬇️ để sắp xếp các bước theo đúng thứ tự từ trên xuống dưới:</div>
+        <div class="space-y-2.5">
+          ${practiceState.orderUserList.map((stepText, idx) => `
+            <div class="flex items-center justify-between gap-2 p-3.5 sm:p-4 rounded-2xl border-2 ${
+              practiceState.answered
+                ? (practiceState.isCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300')
+                : 'bg-slate-50 border-slate-200'
+            }">
+              <div class="flex items-center gap-3 font-extrabold text-xs sm:text-sm text-slate-800">
+                <span class="w-7 h-7 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black shrink-0">${idx + 1}</span>
+                <span>${escapeHtml(stepText.replace(/^\d+\.\s*/, ''))}</span>
+              </div>
+              ${!practiceState.answered ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="moveOrderStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-white hover:bg-sky-100 disabled:opacity-30 border border-slate-200 font-black">⬆️</button>
+                  <button onclick="moveOrderStep(${idx}, 1)" ${idx === practiceState.orderUserList.length - 1 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-white hover:bg-sky-100 disabled:opacity-30 border border-slate-200 font-black">⬇️</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+        ${!practiceState.answered ? `
+          <button onclick="submitOrderAnswer()" class="kid-btn bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-2xl text-sm">
+            ✅ Kiểm tra thứ tự của em
+          </button>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    interactionAreaHtml = `
+      <div class="grid grid-cols-1 gap-3">
+        ${current.shuffledOptions.map((opt, idx) => {
+          let btnStyle = 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800';
+          if (practiceState.answered) {
+            if (idx === current.shuffledAnswer) {
+              btnStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-md';
+            } else if (idx === practiceState.selectedOption) {
+              btnStyle = 'bg-rose-100 border-rose-400 text-rose-900';
+            } else {
+              btnStyle = 'bg-slate-50 border-slate-100 text-slate-400';
+            }
+          }
+          return `
+            <button onclick="submitPracticeAnswer(${idx})"
+              class="kid-btn text-left ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-4 text-sm sm:text-base'} rounded-2xl border-2 font-extrabold flex items-center gap-3 transition ${btnStyle}">
+              <span class="${isYoungKid ? 'w-10 h-10 text-base' : 'w-8 h-8 text-sm'} rounded-xl bg-white/90 text-slate-800 flex items-center justify-center font-black shrink-0">
+                ${String.fromCharCode(65 + idx)}
+              </span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+      <!-- Difficulty Tier & Exercise Type Filter Bar -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-slate-100 shadow-xs space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[
+              { id: 'ALL', text: '🌈 Tất cả mức' },
+              { id: 'basic', text: '🟢 Nhận biết' },
+              { id: 'apply', text: '🟡 Vận dụng' },
+              { id: 'challenge', text: '🔴 Thử thách' }
+            ].map(tier => `
+              <button onclick="changePracticeDifficulty(${grade}, '${tier.id}')"
+                class="px-3 py-1.5 rounded-xl font-extrabold text-xs transition ${
+                  practiceState.difficulty === tier.id
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'bg-slate-100 hover:bg-sky-50 text-slate-700'
+                }">
+                ${tier.text}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex items-center gap-2 text-xs font-black">
+            <span class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl">⭐ ${practiceState.score}</span>
+            <span class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-xl">🔥 ${practiceState.streak}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span class="text-[11px] font-extrabold text-slate-400 mr-1">Dạng bài:</span>
+          ${[
+            { id: 'ALL', text: 'Tất cả dạng' },
+            { id: 'mcq', text: '🔘 Trắc nghiệm' },
+            { id: 'tf', text: '⚖️ Đúng / Sai' },
+            { id: 'match', text: '🔗 Ghép cặp' },
+            { id: 'order', text: '🔢 Sắp xếp' }
+          ].map(tp => `
+            <button onclick="changePracticeType(${grade}, '${tp.id}')"
+              class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] transition ${
+                (practiceState.typeFilter || 'ALL') === tp.id
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-50 hover:bg-indigo-50 text-slate-600 border border-slate-200'
+              }">
+              ${tp.text}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-sky-100 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">Bài ${(practiceState.index % pool.length) + 1} / ${pool.length}</span>
+            <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-xl">${typeBadges[current.type] || '🔘 Trắc nghiệm'}</span>
+            <span class="${dInfo.cls} px-3 py-1 rounded-xl">${dInfo.label}</span>
+          </div>
+          <button data-narration="${escapeHtml(current.question)}" onclick="speakVietnamese(this.dataset.narration)"
+            class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-black flex items-center gap-1">
+            <span>🔊</span> Đọc đề bài
+          </button>
+        </div>
+
+        <div class="text-xs font-bold text-slate-400">📘 ${escapeHtml(current.lessonTitle)}</div>
+
+        <h3 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-2xl'} text-slate-800 leading-snug">
+          ${escapeHtml(current.question)}
+        </h3>
+
+        ${interactionAreaHtml}
+
+        ${practiceState.answered ? `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 animate-pop ${
+            practiceState.isCorrect
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-amber-50 border-amber-200 text-amber-900'
+          }">
+            <div class="font-black ${isYoungKid ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} mb-1">
+              ${practiceState.isCorrect
+                ? '🎉 Tuyệt vời! Em hoàn thành xuất sắc (+10 điểm)!'
+                : '💪 Chưa đúng rồi, không sao đâu nhé! Em xem giải thích và có thể thử lại:'}
+            </div>
+            <p class="${isYoungKid ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-semibold">${escapeHtml(current.explanation)}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              ${!practiceState.isCorrect ? `
+                <button onclick="retryPracticeQuestion()" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+                  🔄 Thử lại bài này
+                </button>
+              ` : ''}
+              <button onclick="nextPracticeQuestion()" class="kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm">
+                Bài tiếp theo →
+              </button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function submitPracticeAnswer(idx) {
+  if (practiceState.answered) return;
+  const current = practiceState.shuffledPool[practiceState.index % practiceState.shuffledPool.length];
+  const isRight = idx === current.shuffledAnswer;
+  practiceState.answered = true;
+  practiceState.selectedOption = idx;
+  practiceState.isCorrect = isRight;
+  appState.progress.totalAnswered += 1;
+
+  if (isRight) {
+    playTone('correct');
+    practiceState.score += 10;
+    practiceState.streak += 1;
+    appState.progress.points += 10;
+    appState.progress.correctAnswered += 1;
+  } else {
+    playTone('wrong');
+    practiceState.streak = 0;
+  }
+  saveState();
+  renderApp();
+}
+
+function retryPracticeQuestion() {
+  playTone('click');
+  practiceState.answered = false;
+  practiceState.selectedOption = null;
+  practiceState.isCorrect = false;
+  setupInteractiveQuestionState();
+  renderApp();
+}
+
+function nextPracticeQuestion() {
+  playTone('click');
+  practiceState.index += 1;
+  practiceState.answered = false;
+  practiceState.selectedOption = null;
+  practiceState.isCorrect = false;
+  setupInteractiveQuestionState();
   renderApp();
 }
 
@@ -2968,196 +3477,6 @@ function completeLesson(lessonId) {
   } else {
     showToast('Em đã hoàn thành bài học này rồi! Tiếp tục luyện tập nhé!', 'info');
   }
-  renderApp();
-}
-
-// --- TAB C: LUYỆN TẬP TƯƠNG TÁC CÓ PHÂN HÓA 3 MỨC ĐỘ ---
-function initPracticeSession(grade, difficulty = practiceState.difficulty || 'ALL') {
-  let approved = getApprovedQuestionsByGrade(grade);
-  if (difficulty !== 'ALL') {
-    const filtered = approved.filter(q => q.difficulty === difficulty);
-    if (filtered.length > 0) approved = filtered;
-  }
-
-  const prepared = shuffleArray(approved).map(q => {
-    const correctText = q.options[q.answer];
-    const shuffledOptions = q.type === 'tf' ? [...q.options] : shuffleArray(q.options);
-    return {
-      ...q,
-      shuffledOptions,
-      shuffledAnswer: shuffledOptions.indexOf(correctText)
-    };
-  });
-  practiceState = {
-    grade,
-    difficulty,
-    index: 0,
-    answered: false,
-    selectedOption: null,
-    score: 0,
-    streak: 0,
-    shuffledPool: prepared
-  };
-}
-
-function changePracticeDifficulty(grade, diff) {
-  playTone('click');
-  initPracticeSession(grade, diff);
-  renderApp();
-}
-
-function renderTabPractice(grade) {
-  const isYoungKid = grade <= 2;
-  if (practiceState.grade !== grade || practiceState.shuffledPool.length === 0) {
-    initPracticeSession(grade, practiceState.difficulty || 'ALL');
-  }
-  const pool = practiceState.shuffledPool;
-  if (pool.length === 0) {
-    return `<div class="bg-white rounded-3xl p-8 text-center font-bold text-slate-600">Chưa có câu hỏi được giáo viên duyệt cho Lớp ${grade}.</div>`;
-  }
-
-  const current = pool[practiceState.index % pool.length];
-  const diffBadges = {
-    basic: { label: '🟢 Mức 1: Nhận biết', cls: 'bg-emerald-100 text-emerald-800' },
-    apply: { label: '🟡 Mức 2: Hiểu & Vận dụng', cls: 'bg-amber-100 text-amber-800' },
-    challenge: { label: '🔴 Mức 3: Thử thách tư duy', cls: 'bg-rose-100 text-rose-800' }
-  };
-  const dInfo = diffBadges[current.difficulty] || diffBadges.basic;
-
-  return `
-    <div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
-      <!-- Difficulty Tier Filter & Score Bar -->
-      <div class="bg-white rounded-3xl p-4 border-2 border-slate-100 shadow-xs space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${[
-              { id: 'ALL', text: '🌈 Tất cả mức' },
-              { id: 'basic', text: '🟢 Nhận biết' },
-              { id: 'apply', text: '🟡 Vận dụng' },
-              { id: 'challenge', text: '🔴 Thử thách' }
-            ].map(tier => `
-              <button onclick="changePracticeDifficulty(${grade}, '${tier.id}')"
-                class="px-3 py-1.5 rounded-xl font-extrabold text-xs transition ${
-                  practiceState.difficulty === tier.id
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-sky-50 text-slate-700'
-                }">
-                ${tier.text}
-              </button>
-            `).join('')}
-          </div>
-          <div class="flex items-center gap-2 text-xs font-black">
-            <span class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl">⭐ ${practiceState.score}</span>
-            <span class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-xl">🔥 ${practiceState.streak}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Question Card -->
-      <div class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-sky-100 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">Câu ${(practiceState.index % pool.length) + 1} / ${pool.length}</span>
-            <span class="${dInfo.cls} px-3 py-1 rounded-xl">${dInfo.label}</span>
-          </div>
-          <button data-narration="${escapeHtml(current.question)}" onclick="speakVietnamese(this.dataset.narration)"
-            class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-xl font-black flex items-center gap-1">
-            <span>🔊</span> Đọc câu hỏi
-          </button>
-        </div>
-
-        <div class="text-xs font-bold text-slate-400">📘 ${escapeHtml(current.lessonTitle)}</div>
-
-        <h3 class="font-display font-black ${isYoungKid ? 'text-xl sm:text-2xl' : 'text-lg sm:text-2xl'} text-slate-800 leading-snug">
-          ${escapeHtml(current.question)}
-        </h3>
-
-        <div class="grid grid-cols-1 gap-3">
-          ${current.shuffledOptions.map((opt, idx) => {
-            let btnStyle = 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800';
-            if (practiceState.answered) {
-              if (idx === current.shuffledAnswer) {
-                btnStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-md';
-              } else if (idx === practiceState.selectedOption) {
-                btnStyle = 'bg-rose-100 border-rose-400 text-rose-900';
-              } else {
-                btnStyle = 'bg-slate-50 border-slate-100 text-slate-400';
-              }
-            }
-            return `
-              <button onclick="submitPracticeAnswer(${idx})"
-                class="kid-btn text-left ${isYoungKid ? 'p-4 sm:p-5 text-base sm:text-lg' : 'p-4 text-sm sm:text-base'} rounded-2xl border-2 font-extrabold flex items-center gap-3 transition ${btnStyle}">
-                <span class="${isYoungKid ? 'w-10 h-10 text-base' : 'w-8 h-8 text-sm'} rounded-xl bg-white/90 text-slate-800 flex items-center justify-center font-black shrink-0">
-                  ${String.fromCharCode(65 + idx)}
-                </span>
-                <span>${escapeHtml(opt)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-        ${practiceState.answered ? `
-          <div class="p-4 sm:p-5 rounded-2xl border-2 animate-pop ${
-            practiceState.selectedOption === current.shuffledAnswer
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-amber-50 border-amber-200 text-amber-900'
-          }">
-            <div class="font-black ${isYoungKid ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} mb-1">
-              ${practiceState.selectedOption === current.shuffledAnswer
-                ? '🎉 Tuyệt vời! Em trả lời chính xác (+10 điểm)!'
-                : '💪 Chưa đúng rồi, không sao đâu nhé! Em xem giải thích và có thể thử lại:'}
-            </div>
-            <p class="${isYoungKid ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-semibold">${escapeHtml(current.explanation)}</p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              ${practiceState.selectedOption !== current.shuffledAnswer ? `
-                <button onclick="retryPracticeQuestion()" class="kid-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm">
-                  🔄 Thử lại câu này
-                </button>
-              ` : ''}
-              <button onclick="nextPracticeQuestion()" class="kid-btn bg-sky-600 hover:bg-sky-700 text-white font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm">
-                Câu tiếp theo →
-              </button>
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    </div>
-  `;
-}
-
-function submitPracticeAnswer(idx) {
-  if (practiceState.answered) return;
-  const current = practiceState.shuffledPool[practiceState.index % practiceState.shuffledPool.length];
-  practiceState.answered = true;
-  practiceState.selectedOption = idx;
-  appState.progress.totalAnswered += 1;
-
-  if (idx === current.shuffledAnswer) {
-    playTone('correct');
-    practiceState.score += 10;
-    practiceState.streak += 1;
-    appState.progress.points += 10;
-    appState.progress.correctAnswered += 1;
-  } else {
-    playTone('wrong');
-    practiceState.streak = 0;
-  }
-  saveState();
-  renderApp();
-}
-
-function retryPracticeQuestion() {
-  playTone('click');
-  practiceState.answered = false;
-  practiceState.selectedOption = null;
-  renderApp();
-}
-
-function nextPracticeQuestion() {
-  playTone('click');
-  practiceState.index += 1;
-  practiceState.answered = false;
-  practiceState.selectedOption = null;
   renderApp();
 }
 
@@ -3226,7 +3545,7 @@ function startCustomExam(grade) {
   const countEl = document.querySelector('input[name="exam-count"]:checked');
   const requestedCount = countEl ? Number(countEl.value) : 10;
 
-  let pool = getApprovedQuestionsByGrade(grade);
+  let pool = getApprovedQuestionsByGrade(grade).filter(q => q.type === 'mcq' || q.type === 'tf');
   if (lessonId !== 'ALL') pool = pool.filter(q => q.lessonId === lessonId);
   if (diff !== 'ALL') pool = pool.filter(q => q.difficulty === diff);
 
@@ -3429,7 +3748,7 @@ function renderTabGames(grade) {
 }
 
 function startMiniGame(gameId, grade) {
-  const approved = getApprovedQuestionsByGrade(grade);
+  const approved = getApprovedQuestionsByGrade(grade).filter(q => q.type === 'mcq' || q.type === 'tf');
   if (approved.length === 0) {
     showToast('Chưa có câu hỏi duyệt cho lớp này!', 'warn');
     return;
